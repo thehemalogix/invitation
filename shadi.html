@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garima & Ashish - Royal Wedding Invitation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Fonts for Royal Feel */
+        .font-royal { font-family: 'Cinzel', serif; }
+        .font-script { font-family: 'Playfair Display', serif; }
+        .font-body { font-family: 'Lato', sans-serif; }
+
+        /* Chart Container Styling - Mandatory Requirement */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* Max width for readability */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        /* Smooth Scrolling */
+        html { scroll-behavior: smooth; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fff7ed; }
+        ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 4px; }
+
+        /* Animation Classes */
+        .fade-in-up { animation: fadeInUp 1s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-500 { animation-delay: 0.5s; }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Decorative Borders */
+        .royal-border {
+            border: 2px solid #b45309;
+            outline: 1px solid #78350f;
+            outline-offset: 4px;
+        }
+    </style>
+</head>
+<body class="bg-orange-50 text-stone-800 font-body antialiased overflow-x-hidden">
+
+    <!-- Chosen Palette: "Rajasthani Sunset" - Warm Creams (bg-orange-50), Royal Maroon (text-red-900), Deep Gold (text-yellow-700), and event-specific vibrant accents (Yellow, Pink, Purple). -->
+    <!-- Application Structure Plan: 
+         1. Hero/Intro: Establishing the spiritual and royal context (Ganesh Vandana, Bride/Groom).
+         2. Narrative Timeline: A vertical scroll telling the story of the 4-day event, matching the script's flow.
+         3. Interactive Schedule (Chart): A Gantt chart giving a functional overview of the timeline.
+         4. The Royal Court: Sections for family credits and RSVP, using accordions to manage long text lists found in the source.
+         5. Venue & Countdown: Practical details for the guest. 
+         Rationale: This structure mirrors the linear storytelling of a video script but adds the "at-a-glance" utility of a dashboard via the chart and collapsible lists.
+    -->
+    <!-- Visualization & Content Choices:
+         1. Event Timeline (Text/Cards): To Inform. Presents the core itinerary. Interaction: Hover effects.
+         2. Celebration Schedule (Chart.js Horizontal Bar): To Organize/Inform. Visualizes the duration and sequence of events (Haldi -> Vidai). Justification: Helps guests visualize the busy weekend schedule.
+         3. Family Lists (Interactive Accordion): To Organize. The source has long lists of names. Accordions keep the UI clean.
+         4. Countdown (JS Timer): To Engage. Builds anticipation.
+         Confirmation: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navigation Bar -->
+    <nav class="sticky top-0 z-50 bg-red-900 text-amber-100 shadow-lg border-b-4 border-amber-600">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="font-royal text-xl font-bold">G & A</div>
+            <div class="hidden md:flex space-x-6 text-sm font-semibold tracking-widest uppercase">
+                <a href="#welcome" class="hover:text-amber-400 transition">Welcome</a>
+                <a href="#events" class="hover:text-amber-400 transition">Events</a>
+                <a href="#schedule" class="hover:text-amber-400 transition">Schedule</a>
+                <a href="#family" class="hover:text-amber-400 transition">Family</a>
+                <a href="#rsvp" class="hover:text-amber-400 transition">RSVP</a>
+            </div>
+            <!-- Mobile Menu Button (Functional via JS) -->
+            <button id="menu-btn" class="md:hidden text-amber-100 focus:outline-none">
+                <span class="text-2xl">☰</span>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-red-950 text-amber-100 p-4 space-y-3 border-t border-red-800">
+            <a href="#welcome" class="block hover:text-amber-400">Welcome</a>
+            <a href="#events" class="block hover:text-amber-400">Events</a>
+            <a href="#schedule" class="block hover:text-amber-400">Schedule</a>
+            <a href="#family" class="block hover:text-amber-400">Family</a>
+            <a href="#rsvp" class="block hover:text-amber-400">RSVP</a>
+        </div>
+    </nav>
+
+    <!-- Section 1: Hero & Prologue -->
+    <header id="welcome" class="relative min-h-screen flex items-center justify-center text-center p-6 overflow-hidden">
+        <!-- Decorative Background Element -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#b45309 1px, transparent 1px); background-size: 20px 20px;"></div>
+        
+        <div class="relative z-10 max-w-4xl mx-auto space-y-8 fade-in-up">
+            <div class="text-red-800 text-3xl mb-4">|| श्री गणेशाय नमः ||</div>
+            
+            <div class="font-script text-xl md:text-2xl text-stone-600 italic leading-relaxed px-4 md:px-12">
+                "Mrs. Neerja Singh & Mr. Vijay Pal Singh solicit your gracious presence and blessings on the auspicious occasion of the Wedding Ceremony of their beloved daughter"
+            </div>
+
+            <div class="py-8">
+                <h1 class="font-royal text-5xl md:text-7xl text-red-900 mb-2">Garima Singh</h1>
+                <p class="font-script text-2xl text-amber-700 my-2">&</p>
+                <h1 class="font-royal text-5xl md:text-7xl text-red-900 mt-2">Ashish Singh</h1>
+            </div>
+
+            <div class="flex justify-center items-center gap-4 text-amber-800 font-bold tracking-widest uppercase">
+                <span class="border-t border-amber-800 w-12 block"></span>
+                <span>Save the Date</span>
+                <span class="border-t border-amber-800 w-12 block"></span>
+            </div>
+            <div class="text-4xl font-royal text-red-900">14 . 02 . 2026</div>
+
+            <div id="countdown" class="grid grid-cols-4 gap-4 max-w-lg mx-auto mt-8 text-red-900">
+                <!-- JS will populate this -->
+            </div>
+        </div>
+    </header>
+
+    <hr class="border-amber-200 mx-auto w-1/2 my-8">
+
+    <!-- Section 2: The Events Journey -->
+    <section id="events" class="py-16 px-4 bg-orange-50">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-royal text-3xl md:text-4xl text-red-900 mb-4">⚜️ The Royal Programme ⚜️</h2>
+                <p class="font-body text-stone-600 max-w-2xl mx-auto">
+                    Join us as we celebrate love through colors, music, and traditions. Explore the festivities planned for this grand union.
+                </p>
+            </div>
+
+            <div class="space-y-12">
+                <!-- Haldi -->
+                <div class="flex flex-col md:flex-row items-stretch bg-yellow-50 rounded-lg overflow-hidden shadow-md border border-yellow-200 hover:shadow-xl transition duration-300 fade-in-up">
+                    <div class="md:w-1/3 bg-yellow-400 flex items-center justify-center p-8 text-yellow-900">
+                        <div class="text-center">
+                            <div class="text-6xl mb-2">🏵️</div>
+                            <h3 class="font-royal text-2xl font-bold">Haldi</h3>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3 p-8 flex flex-col justify-center">
+                        <div class="text-sm font-bold text-yellow-600 uppercase tracking-wide mb-2">Thursday</div>
+                        <h4 class="text-2xl font-script text-stone-800 mb-2">12th February 2026</h4>
+                        <p class="text-stone-600 mb-4">The celebration begins with the auspicious turmeric ceremony. A vibrant yellow courtyard awaits to bless the couple.</p>
+                        <div class="mt-auto pt-4 border-t border-yellow-200 text-yellow-800 text-sm font-semibold">
+                            📍 Venue: Gomti Lawn
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mehendi -->
+                <div class="flex flex-col md:flex-row-reverse items-stretch bg-pink-50 rounded-lg overflow-hidden shadow-md border border-pink-200 hover:shadow-xl transition duration-300 fade-in-up delay-100">
+                    <div class="md:w-1/3 bg-pink-500 flex items-center justify-center p-8 text-white">
+                        <div class="text-center">
+                            <div class="text-6xl mb-2">🌿</div>
+                            <h3 class="font-royal text-2xl font-bold">Mehendi</h3>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3 p-8 flex flex-col justify-center text-right md:text-left">
+                        <div class="text-sm font-bold text-pink-600 uppercase tracking-wide mb-2">Friday</div>
+                        <h4 class="text-2xl font-script text-stone-800 mb-2">13th February 2026</h4>
+                        <p class="text-stone-600 mb-4">A night of henna, music, and dance. Intricate patterns and joyful melodies fill the air.</p>
+                        <div class="mt-auto pt-4 border-t border-pink-200 text-pink-800 text-sm font-semibold">
+                            📍 Venue: Gomti Lawn
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wedding (Shubha Vivah) -->
+                <div class="relative transform scale-105 z-10 royal-border bg-white rounded-lg shadow-2xl fade-in-up delay-300">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-red-700"></div>
+                    <div class="p-8 md:p-12 text-center">
+                        <div class="text-6xl mb-4">🔥</div>
+                        <h3 class="font-royal text-3xl md:text-5xl text-red-900 mb-2">Shubha Vivah</h3>
+                        <div class="text-amber-600 font-bold uppercase tracking-widest text-sm mb-6">The Wedding Ceremony</div>
+                        
+                        <div class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-12 mb-8">
+                            <div class="text-center">
+                                <span class="block text-4xl font-bold text-stone-800">14</span>
+                                <span class="text-stone-500 uppercase text-xs">February</span>
+                            </div>
+                            <div class="h-12 w-px bg-stone-300 hidden md:block"></div>
+                            <div class="text-center">
+                                <span class="block text-4xl font-bold text-stone-800">2026</span>
+                                <span class="text-stone-500 uppercase text-xs">Saturday</span>
+                            </div>
+                        </div>
+
+                        <p class="font-script text-xl text-stone-600 italic max-w-lg mx-auto mb-8">
+                            "Two souls, one heart. Join us as Garima and Ashish take their seven vows around the sacred fire."
+                        </p>
+
+                        <div class="inline-block bg-red-50 border border-red-200 px-6 py-3 rounded-full text-red-900 font-semibold">
+                            📍 Main Venue: Gomti Lawn, Madhoganj, Hardoi
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vidai -->
+                <div class="flex flex-col md:flex-row items-stretch bg-purple-50 rounded-lg overflow-hidden shadow-md border border-purple-200 hover:shadow-xl transition duration-300 fade-in-up delay-500">
+                    <div class="md:w-1/3 bg-purple-600 flex items-center justify-center p-8 text-white">
+                        <div class="text-center">
+                            <div class="text-6xl mb-2">🚗</div>
+                            <h3 class="font-royal text-2xl font-bold">Vidai</h3>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3 p-8 flex flex-col justify-center">
+                        <div class="text-sm font-bold text-purple-600 uppercase tracking-wide mb-2">Sunday</div>
+                        <h4 class="text-2xl font-script text-stone-800 mb-2">15th February 2026</h4>
+                        <p class="text-stone-600 mb-4">A tearful yet joyful farewell as the bride begins her new journey.</p>
+                        <div class="mt-auto pt-4 border-t border-purple-200 text-purple-800 text-sm font-semibold">
+                            📍 From: Palace Gate
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Visualization (Chart.js) -->
+    <section id="schedule" class="py-16 px-4 bg-white">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-10">
+                <h2 class="font-royal text-3xl text-stone-800 mb-4">🗓️ Celebration Schedule Overview</h2>
+                <p class="font-body text-stone-500 text-sm">A visual guide to the four-day festivity. Hover over bars for details.</p>
+            </div>
+            
+            <!-- Chart Container -->
+            <div class="chart-container bg-white p-4 rounded-xl border border-stone-100 shadow-inner">
+                <canvas id="weddingChart"></canvas>
+            </div>
+            
+            <div class="mt-8 flex flex-wrap justify-center gap-4 text-sm text-stone-600">
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-yellow-400"></span> Haldi</div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pink-500"></span> Mehendi</div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-700"></span> Wedding</div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-purple-600"></span> Vidai</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Family & Credits (The Royal Court) -->
+    <section id="family" class="py-16 px-4 bg-orange-100/50 pattern-bg">
+        <div class="max-w-3xl mx-auto space-y-8">
+            <div class="text-center mb-12">
+                <h2 class="font-royal text-3xl text-red-900">⚜️ With Best Compliments ⚜️</h2>
+            </div>
+
+            <!-- Little Wonders Card -->
+            <div class="bg-white p-6 rounded-lg shadow-md text-center border-t-4 border-amber-500">
+                <h3 class="font-script text-2xl text-amber-600 mb-4">🌸 Little Wonders 🌸</h3>
+                <div class="flex justify-center gap-8 font-royal text-lg text-stone-700 flex-wrap">
+                    <span>Ayran</span> • <span>Aadhri</span> • <span>Pari</span> • <span>Advik</span>
+                </div>
+            </div>
+
+            <!-- Accordion for Long Lists -->
+            <div class="space-y-4">
+                <!-- W.B.F. List -->
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden border border-stone-200">
+                    <button onclick="toggleAccordion('wbf-list')" class="w-full px-6 py-4 text-left flex justify-between items-center bg-stone-50 hover:bg-stone-100 transition">
+                        <span class="font-bold text-red-900 uppercase tracking-wide">The Host Family (W.B.F.)</span>
+                        <span id="icon-wbf-list" class="text-xl">➕</span>
+                    </button>
+                    <div id="wbf-list" class="hidden px-6 py-4 bg-white text-stone-600 leading-relaxed">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <p>Utkarsh Singh</p>
+                            <p>Ayush Singh</p>
+                            <p>Piyush Singh</p>
+                            <p>Asmit & Sarthak</p>
+                            <p>Prashant & Shivam</p>
+                            <p>Shaurya & Aanya</p>
+                            <p>Aditya & Ayansh</p>
+                            <p>Adya</p>
+                            <p class="md:col-span-2 font-semibold text-center mt-2 italic">& All Family & Friends</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Awaiting Eyes List -->
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden border border-stone-200">
+                    <button onclick="toggleAccordion('awaiting-list')" class="w-full px-6 py-4 text-left flex justify-between items-center bg-stone-50 hover:bg-stone-100 transition">
+                        <span class="font-bold text-red-900 uppercase tracking-wide">Awaiting Eyes</span>
+                        <span id="icon-awaiting-list" class="text-xl">➕</span>
+                    </button>
+                    <div id="awaiting-list" class="hidden px-6 py-4 bg-white text-stone-600">
+                        <div class="flex flex-wrap gap-2 justify-center">
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Manujlal</span>
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Adv. Suresh</span>
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Virendra</span>
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Mahendra</span>
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Dr. Hemant</span>
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Dr. Vivek</span>
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Pawan</span>
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Devendra</span>
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Dr. Vikas</span>
+                            <span class="bg-stone-100 px-3 py-1 rounded-full text-sm">Sheelu</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: RSVP & Footer -->
+    <section id="rsvp" class="bg-red-900 text-amber-50 py-16 px-4">
+        <div class="max-w-4xl mx-auto text-center space-y-8">
+            <h2 class="font-royal text-4xl mb-4">We Await Your Presence</h2>
+            <p class="max-w-xl mx-auto text-amber-100/80">
+                Your blessings are the most precious gift. Please grace us with your presence and make this occasion even more memorable.
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-8 mt-12 bg-red-950/50 p-8 rounded-xl border border-red-800">
+                <div class="text-left">
+                    <h4 class="font-bold text-lg text-amber-400 mb-2 uppercase">R.S.V.P.</h4>
+                    <ul class="space-y-1 font-light">
+                        <li>Mrs. Neerja Singh</li>
+                        <li>Mr. Vijay Pal Singh</li>
+                        <li>J.P. Kanaujiya (Ex. Principal)</li>
+                    </ul>
+                </div>
+                <div class="text-left md:text-right">
+                    <h4 class="font-bold text-lg text-amber-400 mb-2 uppercase">Venue Details</h4>
+                    <p class="font-light">Gomti Lawn</p>
+                    <p class="font-light">Madhoganj, Hardoi</p>
+                    <a href="https://maps.google.com" target="_blank" class="inline-block mt-4 text-xs bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded transition">
+                        Open in Maps ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-12 text-sm text-red-300 opacity-60">
+                Designed with ❤️ for Garima & Ashish
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- Core Interaction & Data Logic ---
+
+        // 1. Countdown Logic
+        // Target Date: Feb 14, 2026, 00:00:00
+        const weddingDate = new Date('February 14, 2026 00:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            const container = document.getElementById('countdown');
+            if (distance < 0) {
+                container.innerHTML = '<div class="col-span-4 text-center text-2xl font-bold text-green-600">Happily Married!</div>';
+                return;
+            }
+
+            const timeUnits = [
+                { value: days, label: 'Days' },
+                { value: hours, label: 'Hrs' },
+                { value: minutes, label: 'Mins' },
+                { value: seconds, label: 'Secs' }
+            ];
+
+            container.innerHTML = timeUnits.map(unit => `
+                <div class="flex flex-col items-center bg-white p-3 rounded shadow border border-red-100">
+                    <span class="text-2xl md:text-3xl font-bold text-red-800">${unit.value}</span>
+                    <span class="text-xs text-stone-500 uppercase tracking-wide">${unit.label}</span>
+                </div>
+            `).join('');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 2. Navigation Logic
+        // Mobile Menu Toggle
+        document.getElementById('menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // 3. Accordion Logic for Lists
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            content.classList.toggle('hidden');
+            if (content.classList.contains('hidden')) {
+                icon.innerText = "➕";
+            } else {
+                icon.innerText = "➖";
+            }
+        }
+
+        // 4. Visualization Implementation (Chart.js)
+        // Goal: Visualize the timeline duration across the 4 days.
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('weddingChart').getContext('2d');
+            
+            // Data representing the sequence and "intensity" or duration of events
+            // Using a horizontal bar chart to act like a Gantt chart
+            const weddingChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Haldi (12th)', 'Mehendi (13th)', 'Wedding (14th)', 'Vidai (15th)'],
+                    datasets: [{
+                        label: 'Event Duration (Hours)',
+                        data: [4, 6, 12, 3], // Estimated durations
+                        backgroundColor: [
+                            'rgba(250, 204, 21, 0.8)', // Yellow for Haldi
+                            'rgba(236, 72, 153, 0.8)', // Pink for Mehendi
+                            'rgba(185, 28, 28, 0.8)',  // Red for Wedding
+                            'rgba(147, 51, 234, 0.8)'  // Purple for Vidai
+                        ],
+                        borderColor: [
+                            'rgba(250, 204, 21, 1)',
+                            'rgba(236, 72, 153, 1)',
+                            'rgba(185, 28, 28, 1)',
+                            'rgba(147, 51, 234, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 5,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Horizontal bars
+                    responsive: true,
+                    maintainAspectRatio: false, // Critical for container responsiveness
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const events = [
+                                        "Morning Ceremony: 10 AM - 2 PM",
+                                        "Evening Gala: 6 PM - Midnight",
+                                        "The Main Event: All Day Celebration",
+                                        "Farewell: Morning Departure"
+                                    ];
+                                    return events[context.dataIndex];
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Event Schedule Intensity',
+                            font: { family: 'Cinzel', size: 16 },
+                            color: '#78350f'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: false, // Hide x-axis numbers for cleaner look
+                            grid: { display: false }
+                        },
+                        y: {
+                            ticks: {
+                                font: { family: 'Playfair Display', size: 14 },
+                                color: '#44403c'
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
